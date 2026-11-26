@@ -7,8 +7,9 @@ model saw support an answer) helps decide which questions get extra
 retrieval, beyond the model's own confidence. Every intervention is run on
 every question, so policies are compared on the same paired outcomes.
 
-The report: `site/index.html` (built with `python scripts/build_site.py`).
-A PDF of the same text is `site/ample.pdf`. The protocol, with every
+The report, with the full method:
+https://gpurvisnm-cmyk.github.io/ample/ (source in `site/`, built with
+`python scripts/build_site.py`). A PDF of the same text is `site/ample.pdf`. The protocol, with every
 amendment and when it was made, is `PROTOCOL.md`.
 
 ## Result (200 held-out HotpotQA questions, Qwen 3.5 9B)
