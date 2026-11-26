@@ -44,3 +44,24 @@ def test_ties_broken_by_original_index():
 
 def test_tokenize_drops_stopwords():
     assert tokenize("What is the Band of Leeds?") == ["band", "leeds"]
+
+
+def test_link_following_prioritizes_mentioned_titles():
+    q = make_question()
+    idf = _idf(q)
+    r_bm25 = retrieve(q, idf, 2, 2, "bm25")
+    r_link = retrieve(q, idf, 2, 2, "link_then_bm25")
+    assert r_bm25.initial == r_link.initial
+    init_text = " ".join(" ".join(q.candidates[i].sentences) for i in r_link.initial).lower()
+    first = q.candidates[r_link.additional[0]].title.lower()
+    assert first in init_text or not any(
+        q.candidates[i].title.lower() in init_text for i in range(len(q.candidates)) if i not in r_link.initial
+    )
+    assert not set(r_link.initial) & set(r_link.additional)
+
+
+def test_title_variants_strip_disambiguator():
+    from ample.retrieval import mentioned_in
+
+    assert mentioned_in("Doctor Strange (2016 film)", "He directed Doctor Strange in 2016.")
+    assert not mentioned_in("Leeds", "Leedsville is a town.")

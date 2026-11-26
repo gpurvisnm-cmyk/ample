@@ -119,11 +119,51 @@ class RetrievalResult:
     ranking: Ranking
 
 
-def retrieve(q: QuestionInput, idf: IdfTable, k_initial: int = 2, k_additional: int = 2) -> RetrievalResult:
+_PAREN = re.compile(r"\s*\([^)]*\)\s*$")
+
+
+def title_variants(title: str) -> set[str]:
+    """Lowercased title, plus the title without a trailing disambiguator,
+    e.g. "Doctor Strange (2016 film)" -> {"doctor strange (2016 film)", "doctor strange"}."""
+    t = title.lower().strip()
+    out = {t}
+    stripped = _PAREN.sub("", t).strip()
+    if len(stripped) >= 3:
+        out.add(stripped)
+    return out
+
+
+def mentioned_in(title: str, text: str) -> bool:
+    text = text.lower()
+    return any(re.search(r"(?<![a-z0-9])" + re.escape(v) + r"(?![a-z0-9])", text) for v in title_variants(title))
+
+
+def retrieve(
+    q: QuestionInput,
+    idf: IdfTable,
+    k_initial: int = 2,
+    k_additional: int = 2,
+    additional_mode: str = "link_then_bm25",
+) -> RetrievalResult:
+    """Initial evidence: BM25 top-k on the question.
+
+    Additional evidence ("link_then_bm25", amendment A1): remaining candidates
+    whose title is mentioned in the initial passages come first (in BM25
+    order), then the rest in BM25 order. This mimics following entity links
+    from the evidence already read. "bm25" mode keeps the original ranks 3-4.
+    """
     r = rank(q, idf)
     initial = r.order[:k_initial]
-    additional = tuple(i for i in r.order[k_initial : k_initial + k_additional] if i not in initial)
-    return RetrievalResult(initial=initial, additional=additional, ranking=r)
+    remaining = [i for i in r.order if i not in initial]
+    if additional_mode == "bm25":
+        pool = remaining
+    elif additional_mode == "link_then_bm25":
+        text = " ".join(paragraph_text(q.candidates[i]) for i in initial)
+        linked = [i for i in remaining if mentioned_in(q.candidates[i].title, text)]
+        pool = linked + [i for i in remaining if i not in linked]
+    else:
+        raise ValueError(additional_mode)
+    return RetrievalResult(initial=initial, additional=tuple(pool[:k_additional]), ranking=r)
 
 
 # ------------------------------------------------ cheap no-LLM diagnostics

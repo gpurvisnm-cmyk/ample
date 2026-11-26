@@ -57,6 +57,8 @@ class RunConfig:
     k_initial: int = 2
     k_additional: int = 2
     think: bool = False
+    additional_mode: str = "link_then_bm25"
+    logprobs: bool = True
 
     @classmethod
     def from_dict(cls, d: dict) -> "RunConfig":
@@ -94,11 +96,12 @@ class CallLog:
 
 
 def retrieval_record(q: QuestionInput, idf: IdfTable, cfg: RunConfig) -> dict:
-    r = retrieve(q, idf, cfg.k_initial, cfg.k_additional)
+    r = retrieve(q, idf, cfg.k_initial, cfg.k_additional, cfg.additional_mode)
     _, trunc_init = prompts.format_passages(q, r.initial)
     _, trunc_all = prompts.format_passages(q, r.initial + r.additional)
     return {
         "qid": q.qid,
+        "additional_mode": cfg.additional_mode,
         "initial": list(r.initial),
         "additional": list(r.additional),
         "initial_titles": [q.candidates[i].title for i in r.initial],
@@ -160,7 +163,7 @@ def run_question(
         if cached:
             return cached
         started = time.time()
-        res = caller(backend, cfg.model, msgs, schema, opts, kind, think=cfg.think)
+        res = caller(backend, cfg.model, msgs, schema, opts, kind, think=cfg.think, logprobs=cfg.logprobs)
         rec = {
             "qid": q.qid,
             "step": step,
@@ -202,6 +205,7 @@ def assemble_episode(qid: str, ret: dict, log: CallLog) -> dict:
     ep["initial"] = {
         "answer": init["parsed"]["answer"] if ok else "",
         "confidence": init["parsed"]["confidence"] if ok else None,
+        "answer_logprob": init["meta"].get("answer_logprob") if ok else None,
         "status": init["status"] if init else "missing",
     }
     suf = rec("sufficiency")

@@ -4,6 +4,8 @@ think: false
 seed_base: 20261125
 k_initial: 2
 k_additional: 2
+additional_mode: "link_then_bm25"   # amendment A1 (after pilot); original: "bm25"
+logprobs: true                       # amendment A2: log answer-token log-probs
 answer_options:        # initial, fresh, reconsider, retrieve (all identical)
   temperature: 0.7
   top_p: 0.8

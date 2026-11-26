@@ -16,7 +16,7 @@ class RecordingCaller:
         self.prompts = []
         self.fail_steps = set(fail_steps)
 
-    def __call__(self, backend, model, msgs, schema, opts, kind, think=False):
+    def __call__(self, backend, model, msgs, schema, opts, kind, think=False, logprobs=False):
         text = msgs[-1]["content"]
         self.prompts.append(text)
         step = self._step(text, kind)

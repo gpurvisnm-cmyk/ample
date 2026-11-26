@@ -12,6 +12,7 @@ Statuses (predefined; see PROTOCOL.md §Invalid outputs):
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -101,6 +102,35 @@ def parse_sufficiency(text: str) -> tuple[str, dict | None]:
 PARSERS = {"answer": parse_answer, "sufficiency": parse_sufficiency}
 
 
+def answer_span_logprob(text: str, logprobs: list[dict] | None) -> tuple[float | None, int]:
+    """Sum of log-probabilities of the tokens that overlap the answer string value.
+
+    Returns (sum_logprob, n_tokens). exp(sum) is the model's sequence
+    probability for the answer text as sampled (secondary confidence signal,
+    amendment A2). Returns (None, 0) if the span cannot be located.
+    """
+    if not logprobs:
+        return None, 0
+    toks = [t.get("token", "") for t in logprobs]
+    if "".join(toks) != text:
+        return None, 0
+    m = re.search(r'"answer"\s*:\s*"', text)
+    if not m:
+        return None, 0
+    start = m.end()
+    end = start
+    while end < len(text) and not (text[end] == '"' and text[end - 1] != "\\"):
+        end += 1
+    total, n, pos = 0.0, 0, 0
+    for t, lp in zip(toks, logprobs):
+        t_start, t_end = pos, pos + len(t)
+        pos = t_end
+        if t_end > start and t_start < end:
+            total += lp["logprob"]
+            n += 1
+    return (total, n) if n else (None, 0)
+
+
 def call_model(
     backend: ChatBackend,
     model: str,
@@ -111,6 +141,7 @@ def call_model(
     think: bool = False,
     keep_alive: str = "30m",
     sleep=time.sleep,
+    logprobs: bool = False,
 ) -> CallResult:
     body = {
         "model": model,
@@ -121,6 +152,8 @@ def call_model(
         "options": options,
         "keep_alive": keep_alive,
     }
+    if logprobs and kind == "answer":
+        body["logprobs"] = True
     attempts: list[dict] = []
     for attempt in range(1, MAX_ATTEMPTS + 1):
         t0 = time.time()
@@ -145,6 +178,10 @@ def call_model(
             "wall_s": wall,
             "thinking_chars": len((resp.get("message") or {}).get("thinking") or ""),
         }
+        if body.get("logprobs"):
+            lp, n_lp = answer_span_logprob(text, resp.get("logprobs"))
+            meta["answer_logprob"] = lp
+            meta["answer_logprob_tokens"] = n_lp
         if resp.get("done_reason") == "length":
             status, parsed = "length", None
         elif not text.strip():

@@ -1,0 +1,3 @@
+base: configs/base.yaml
+split: pilot
+out_dir: results/pilot_a1

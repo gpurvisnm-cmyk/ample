@@ -1,0 +1,68 @@
+{
+  "sessions": [
+    {
+      "config": {
+        "answer_options": {
+          "min_p": 0.0,
+          "num_ctx": 8192,
+          "num_predict": 128,
+          "presence_penalty": 0.0,
+          "repeat_penalty": 1.0,
+          "temperature": 0.7,
+          "top_k": 20,
+          "top_p": 0.8
+        },
+        "k_additional": 2,
+        "k_initial": 2,
+        "model": "qwen3.5:9b",
+        "seed_base": 20261125,
+        "sufficiency_options": {
+          "min_p": 0.0,
+          "num_ctx": 8192,
+          "num_predict": 256,
+          "presence_penalty": 0.0,
+          "repeat_penalty": 1.0,
+          "temperature": 0.0,
+          "top_k": 1,
+          "top_p": 1.0
+        },
+        "think": false
+      },
+      "environment": {
+        "cpu": "Apple M3",
+        "git_commit": "2860df69e7802a9f5e5d942330d5d4362d9d9129",
+        "git_dirty": true,
+        "macos": "27.0",
+        "memory_bytes": 17179869184,
+        "model": "qwen3.5:9b",
+        "model_context_length": 262144,
+        "model_default_parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95\ndraft_num_predict              3\nmin_p                          0\npresence_penalty               1.5\nrepeat_penalty                 1",
+        "model_details": {
+          "families": null,
+          "family": "qwen3_5",
+          "format": "safetensors",
+          "parameter_size": "9.7B",
+          "parent_model": "",
+          "quantization_level": "nvfp4",
+          "runner": "mlx"
+        },
+        "model_digest": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+        "ollama_server_version": "0.40.18",
+        "os": "macOS-27.0-arm64-arm-64bit",
+        "prompt_template_sha": {
+          "answer": "ca18845417ea",
+          "reconsider": "a7df226bf061",
+          "sufficiency": "3510572c64a0",
+          "system": "6da105d49260"
+        },
+        "python": "3.11.3 (v3.11.3:f3909b8bc8, Apr  4 2023, 20:12:10) [Clang 13.0.0 (clang-1300.0.29.30)]"
+      },
+      "run_config": {
+        "base": "configs/base.yaml",
+        "out_dir": "results/pilot",
+        "split": "pilot"
+      },
+      "started_at": 1795661398.434857
+    }
+  ]
+}

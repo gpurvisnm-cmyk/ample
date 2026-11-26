@@ -54,3 +54,15 @@ def test_length_and_parse_failures_not_retried():
         b = FakeBackend([resp, _resp('{"answer":"a","confidence":5}')])
         res = call_model(b, "m", [], ANSWER_SCHEMA, {}, "answer", sleep=lambda s: None)
         assert res.status == status and b.calls == 1
+
+
+def test_answer_span_logprob():
+    from ample.llm import answer_span_logprob
+
+    text = '{"answer": "New York", "confidence": 90}'
+    toks = ['{"', 'answer', '":', ' "', 'New', ' York', '",', ' "', 'confidence', '":', ' ', '90', '}']
+    assert "".join(toks) == text
+    lps = [{"token": t, "logprob": -0.1 if t in ("New", " York") else -1.0} for t in toks]
+    total, n = answer_span_logprob(text, lps)
+    assert n == 2 and abs(total + 0.2) < 1e-9
+    assert answer_span_logprob(text, None) == (None, 0)
