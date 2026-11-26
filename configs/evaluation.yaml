@@ -1,0 +1,3 @@
+base: configs/base.yaml
+split: eval
+out_dir: results/evaluation

@@ -1,0 +1,3 @@
+base: configs/base.yaml
+split: dev
+out_dir: results/development

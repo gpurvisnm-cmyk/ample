@@ -1,6 +1,6 @@
 # Protocol: evidence sufficiency for post-answer intervention selection
 
-**Version 0.1 (draft, not frozen).** Changes after the freeze are recorded in
+**Version 0.2 (inference configuration frozen 2026-11-25; policies and analysis not yet frozen).** Changes after the freeze are recorded in
 the Amendments section, with timing relative to access to held-out outcomes.
 This is a committed prospective protocol, not an externally registered study.
 
@@ -18,10 +18,12 @@ model's answer, beyond predicting **whether** the initial answer is wrong?
   lower initial-answer EM.
 * **H2, differential (mechanism).** T_i = EM(retrieve) − EM(reconsider) is
   larger when sufficiency is low than when it is high.
-* **H3, decision policy (primary).** On held-out questions, at a 100%
-  intervention allowance with a forced choice between retrieve and
-  reconsider, a confidence + sufficiency policy beats a confidence-only
-  policy on EM.
+* **H3, decision policy (primary, revised by A4).** On held-out questions,
+  with a retrieval budget of 50% of questions (the rest keep their initial
+  answer), allocating retrieval with confidence + sufficiency yields higher EM
+  than allocating it with confidence alone.
+  *(Original H3 was the 100% forced choice between retrieve and reconsider.
+  It is retained as a secondary analysis.)*
 
 ## 2. Setting
 
@@ -59,6 +61,9 @@ are dropped.
 * **Initial evidence:** top 2 distinct paragraphs.
 * **Additional evidence:** ranks 3–4, appended after the initial passages with
   their labels unchanged (P3, P4). The original evidence is preserved.
+* **Additional evidence after A1:** link-following. Remaining candidates
+  whose title is mentioned in the initial passages come first, then the rest,
+  each in BM25 order.
 * Paragraphs are capped at 300 words. The cap was never hit in the pilot.
 
 ## 5. Model and decoding
@@ -69,9 +74,9 @@ are dropped.
 | Runtime | Ollama server 0.40.18 (client CLI 0.31.1; unused, we call the HTTP API) |
 | Hardware | Apple M3, 8 cores, 16 GB unified memory, macOS 27.0 |
 | Context | `num_ctx` 8192. Model maximum 262,144. Largest pilot prompt ≈ 1.2k tokens |
-| Thinking | **off** (`think: false`) **[DECIDE]** |
+| Thinking | **off** (`think: false`) (A3, PI) |
 | Output | JSON-schema-constrained (`format`), validated again by our parser |
-| Answer calls (initial, fresh, reconsider, retrieve) | T = 0.7, top_p 0.8, top_k 20, min_p 0, presence_penalty 0, repeat_penalty 1, `num_predict` 128 **[DECIDE]** |
+| Answer calls (initial, fresh, reconsider, retrieve) | T = 0.7, top_p 0.8, top_k 20, min_p 0, presence_penalty 0, repeat_penalty 1, `num_predict` 128 (A3, PI) |
 | Sufficiency call | T = 0 (greedy), `num_predict` 256 |
 | Seeds | sha256(base, qid, tag). Initial and sufficiency each get their own seed. The three interventions share one seed per question (common random numbers) |
 
@@ -135,7 +140,7 @@ tested. EM is primary and F1 secondary. A blinded manual audit covers EM≠F1
 disagreements on dev (sample of ≤ 30). The evaluator is never swapped
 after outcomes are seen.
 
-## 9. Policies (fit on dev only) **[DECIDE]**
+## 9. Policies (fit on dev only) (secondary since A4)
 
 Unit of analysis: the question. Every arm is observed for every question, so
 policies are evaluated retrospectively with no further inference.
@@ -166,10 +171,37 @@ Report marginal benefit (diagnostic already available) and end-to-end benefit
 **Hindsight oracle:** the best observed arm per question. Labelled as
 non-deployable routing headroom.
 
+### 9a. Budget allocation policies (primary since A4)
+
+Each policy gives every question a priority. The top ⌈0.5·n⌉ questions
+receive the retrieve intervention and the rest retain their initial answer.
+Both policies spend exactly the same number of retrieval calls.
+
+* *Confidence-only:* the priority is low confidence. The PI chooses the
+  family on dev from a predetermined set fixed before fitting, e.g.
+  verbalized confidence ascending with ties broken by answer log-prob
+  ascending, log-prob alone, or their rank average. Log-prob is free, so
+  using it strengthens this baseline.
+* *Combined:* confidence plus sufficiency. The PI fixes a small family
+  before fitting, e.g. sufficiency-then-confidence lexicographic, or a rank
+  average with weight w ∈ {0.25, 0.5, 0.75}.
+* Remaining ties are broken by sha256(qid), which is uninformative.
+* Fitting maximizes dev EM at the 50% budget. The two families must be of
+  comparable size, with the number of candidate rules reported.
+* Missing sufficiency: that question gets the confidence-only priority
+  component. Missing confidence: lowest confidence.
+
 ## 10. Endpoints
 
-* **Primary:** held-out EM(combined) − EM(confidence-only), in percentage
-  points, at the 100% forced-choice allowance.
+* **Primary (A4):** held-out EM(combined allocation) − EM(confidence-only
+  allocation) at the 50% retrieval budget, in percentage points. Paired
+  analysis per §11. Both arms use the same retrieve outputs. The two
+  policies can differ only on questions one selects and the other does not.
+* **Secondary, former primary:** the 100% forced choice between retrieve and
+  reconsider (§9 rules).
+* **Secondary:** budgets of 25% and 75%. End-to-end cost: the combined policy
+  pays one sufficiency call per question (pilot mean ≈ 574 prompt + 79
+  generated tokens, ≈ 19 s). This is reported next to its accuracy.
 * **Secondary:** F1; gain over retain; gain over the best fixed arm chosen on
   dev; recovery = (initially wrong → right) / initially wrong; harm =
   (initially right → wrong) / initially right; net gain; tokens and latency per
@@ -190,7 +222,7 @@ non-deployable routing headroom.
 * Intervals are conditional on the sampled questions, the dev-fitted policies,
   and this model and configuration. They do not cover sampling nondeterminism
   or policy-fitting variance.
-* **Minimum practically meaningful improvement:** 5 pp **[DECIDE]**.
+* **Minimum practically meaningful improvement:** 5 pp (A3, PI).
 * **Power (simulated, exact McNemar, α = 0.05, n = 200):** 5 pp is detected
   with probability ≈ 0.55 when 10% of questions are discordant, and ≈ 0.29 at
   20% discordance. 8 pp: ≈ 0.96 and 0.68 respectively. The study is therefore
@@ -244,6 +276,22 @@ overlapping the answer string. Rule, fixed now: if verbalized confidence puts
 the primary confidence signal. Otherwise verbalized stays primary and log-prob
 is secondary. Pilot: 14/20 (70%) at 100, so **verbalized remains primary**.
 Log-probs are not available for pilot calls made before A2.
+
+**A4 (2026-11-25, PI decision, after the corrected pilot; before any dev or
+eval inference; dev/eval gold not accessed).** The corrected pilot still failed
+G6: "always retrieve" equalled the hindsight oracle (70% EM; retrieve never
+harmed and was never beaten, n = 20). The 100% forced-choice primary endpoint
+therefore has little headroom. Pilot budget analysis showed headroom when
+retrieval is rationed (at 50%: oracle 70%, random allocation 57.5%). The
+primary endpoint becomes budget-constrained allocation (H3 revised, §9a,
+§10). This was the brief's pre-specified budget-aware analysis, now promoted.
+No arms, calls, data, or model settings change.
+*Disclosure:* pilot outcomes, including the illustrative observation that
+lowest-sufficiency-first allocation looked better than lowest-confidence-first,
+were seen before this choice. The pilot is excluded from all confirmatory
+analyses. Re-assessed under A4, G6′ (oracle minus random allocation at the 50%
+budget ≥ 5 pp) passes at 12.5 pp, but G6′ was defined after the data and is
+reported as such.
 
 **A3 (2026-11-25, PI decisions).** Thinking off. T = 0.7 for all answer calls,
 greedy for sufficiency. Minimum meaningful effect 5 pp.

@@ -1,0 +1,19 @@
+{
+  "frozen_at": "2026-11-25T22:17:11-0500",
+  "note": "Inference configuration frozen before dev/eval inference (A4). Policies, analysis, and PROTOCOL_FROZEN come later; eval gold remains unmaterialized.",
+  "sha256": {
+    "configs/base.yaml": "818f6354ad19be32ef65cc38bbbd6ecde5184859514de717e1cd4584c6a1d1c3",
+    "src/ample/prompts.py": "ed1f80ba27dee6a263e3fa35165b07210a8e5ff6abab9d72b373bfcc13cc11d2",
+    "src/ample/retrieval.py": "ead34fe753ac479d08af8840c10f2409b560dd577fb5b87309de66bb6fe2a5d8",
+    "src/ample/llm.py": "0d10afd7c6c1b850092dd38aa3b3b045192379c7e2157324a6dc1d58c1dce56c",
+    "src/ample/runner.py": "1bc81d98497485dd72378fdc0ec20047b7281f835f509cfab2d0326193a58d43",
+    "data/frozen/splits.json": "c90736ad78896ca2ee054185b2ffde2116ebe018d61569bdd4e8a99f5e0ff916"
+  },
+  "prompt_templates": {
+    "answer": "ca18845417ea",
+    "reconsider": "a7df226bf061",
+    "sufficiency": "3510572c64a0",
+    "system": "6da105d49260"
+  },
+  "idf_sha256": "b763e5b2e356c2290365204124911d3855b3b8165a02270a616e5005614d182e"
+}
