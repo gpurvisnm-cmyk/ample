@@ -1,0 +1,13 @@
+Answer the question using the passages below.
+
+Passages:
+{passages}
+
+Question: {question}
+
+Instructions:
+- Give the shortest answer that fully answers the question, such as a name, date, number, or short phrase. For a yes/no question, answer exactly "yes" or "no".
+- If the passages do not settle the answer, still give your best guess.
+- "confidence" is your estimated probability, from 0 to 100, that your answer is correct.
+
+Reply with JSON: {{"answer": "<answer>", "confidence": <integer 0-100>}}

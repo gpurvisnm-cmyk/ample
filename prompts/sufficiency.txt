@@ -1,0 +1,22 @@
+Assess whether the passages below contain enough information to answer the question. Do not answer the question. Judge only what the passages state; do not fill gaps with outside knowledge.
+
+Passages:
+{passages}
+
+Question: {question}
+
+Consider:
+- Do the passages directly address the question?
+- Is every reasoning step supported? A multi-hop question needs evidence for each hop, including the link between them.
+- Can every entity the question refers to be identified in the passages?
+- Is an important fact or relationship missing?
+
+First name the most important missing information, or "none". Then give a score on this scale:
+0 = No useful evidence.
+1 = Some relevant information, but major information is missing.
+2 = Substantial evidence, but at least one needed fact or inference is unsupported.
+3 = Sufficient, with reasonable inference.
+4 = The passages directly and completely support the answer.
+Then give a label: "insufficient", "uncertain", or "sufficient".
+
+Reply with JSON: {{"missing_information": "<short phrase or none>", "explanation": "<one sentence citing passage ids>", "score": <integer 0-4>, "label": "<insufficient|uncertain|sufficient>"}}

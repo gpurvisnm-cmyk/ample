@@ -1,0 +1,11 @@
+source: "hotpotqa/hotpot_qa, config=distractor, split=validation (HF parquet)"
+source_url: "https://huggingface.co/api/datasets/hotpotqa/hotpot_qa/parquet/distractor/validation/0.parquet"
+hf_dataset_sha: "1908d6afbbead072334abe2965f91bd2709910ab"
+raw_path: "data/raw/hotpot_distractor_validation.parquet"
+raw_sha256: "c20b638ca82b21d04fe12e14ff417ad05153d4d215a65de54497fca4e972f7c6"
+split_seed: 20261125
+near_dup_threshold: 0.8
+sizes:            # order matters: filled in this order from one shuffled list
+  pilot: 20
+  dev: 40
+  eval: 200

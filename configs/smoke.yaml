@@ -1,0 +1,4 @@
+base: configs/base.yaml
+split: pilot
+limit: 2
+out_dir: data/work/smoke
