@@ -1,0 +1,44 @@
+{
+  "frozen_at": "2026-11-26",
+  "note": "Frozen before eval gold materialized. Policies fit on dev only. Primary: allocation at 50% budget, combined minus confidence-only, EM, paired bootstrap B=10000 seed 20261126 + exact McNemar.",
+  "primary_rules": {
+    "confidence": "confidence:avg:w=0.0",
+    "combined": "combined:lex"
+  },
+  "forced_choice_rules": {
+    "combined": {
+      "family": "combined",
+      "flipped": false,
+      "op": "or",
+      "tau_c": 50,
+      "tau_s": 1
+    },
+    "confidence": {
+      "family": "confidence",
+      "flipped": true,
+      "op": null,
+      "tau_c": 50,
+      "tau_s": null
+    },
+    "sufficiency": {
+      "family": "sufficiency",
+      "flipped": false,
+      "op": null,
+      "tau_c": null,
+      "tau_s": 1
+    }
+  },
+  "sha256": {
+    "PROTOCOL.md": "5d4eab325b7f897d2b1a3535184f933845de3aaf1ac81f48bc9be2e36ca9896c",
+    "src/ample/stats.py": "3985a0d19e5bd44efb07cd82101809b9d1c9c1422adbbd99ae4d2ad9fa6325b7",
+    "src/ample/policies.py": "333671e191c30d0332db079eb1ed3e4bf71066e27ccda50d8e05397a2f869122",
+    "src/ample/evaluation.py": "c852debd88ba82d5824acaf4150301da10e2665a69f0c1003e00ad2c4fcd70c9",
+    "scripts/analyze.py": "4dbece9df8f725b64ac5473aebabf28a4538ed276c8a0b0f90cc0255bfcf8101",
+    "scripts/fit_policies.py": "f8038e63d679e0493600d22b296507e8726baccad9ba6b19c80fe63b45c51145",
+    "results/development/policies.json": "52ee940aa57dba0157027c621e5e837def1c1beb5b6c23ad9dc6c3c56bfd0c04",
+    "results/evaluation/episodes.jsonl": "170b3d072b4d7e5acd842136f7232c5907c9953d9c7f4646002f3dc975b99730",
+    "results/evaluation/calls.jsonl": "5689c5863c3ebe428b7d71317446c84ddad07e7bbe006498172145c02d3f4b1e",
+    "data/frozen/splits.json": "c90736ad78896ca2ee054185b2ffde2116ebe018d61569bdd4e8a99f5e0ff916",
+    "data/frozen/INFERENCE_CONFIG_FROZEN.json": "4900a5291a845dd5b7c143710f97518d74c6f8325d3167b0dea84029fb03a294"
+  }
+}

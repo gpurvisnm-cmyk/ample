@@ -1,0 +1,115 @@
+{
+  "allocation": {
+    "combined": {
+      "chosen": {
+        "family": "combined",
+        "kind": "lex",
+        "w": null
+      },
+      "chosen_name": "combined:lex",
+      "dev_em_by_rule": {
+        "combined:avg:w=0.25": {
+          "0.25": 0.475,
+          "0.5": 0.475,
+          "0.75": 0.5
+        },
+        "combined:avg:w=0.5": {
+          "0.25": 0.475,
+          "0.5": 0.5,
+          "0.75": 0.5
+        },
+        "combined:avg:w=0.75": {
+          "0.25": 0.475,
+          "0.5": 0.5,
+          "0.75": 0.5
+        },
+        "combined:lex": {
+          "0.25": 0.475,
+          "0.5": 0.525,
+          "0.75": 0.5
+        }
+      }
+    },
+    "confidence": {
+      "chosen": {
+        "family": "confidence",
+        "kind": "avg",
+        "w": 0.0
+      },
+      "chosen_name": "confidence:avg:w=0.0",
+      "dev_em_by_rule": {
+        "confidence:avg:w=0.0": {
+          "0.25": 0.475,
+          "0.5": 0.5,
+          "0.75": 0.5
+        },
+        "confidence:avg:w=0.5": {
+          "0.25": 0.475,
+          "0.5": 0.45,
+          "0.75": 0.5
+        },
+        "confidence:avg:w=1.0": {
+          "0.25": 0.475,
+          "0.5": 0.475,
+          "0.75": 0.5
+        },
+        "confidence:lex": {
+          "0.25": 0.475,
+          "0.5": 0.45,
+          "0.75": 0.5
+        }
+      }
+    }
+  },
+  "allocation_dev_gap_50": 0.025000000000000022,
+  "arm_em": {
+    "fresh": 0.325,
+    "reconsider": 0.375,
+    "retain": 0.4,
+    "retrieve": 0.5
+  },
+  "best_fixed_arm_dev": "retrieve",
+  "forced_choice": {
+    "combined": {
+      "chosen": {
+        "family": "combined",
+        "flipped": false,
+        "op": "or",
+        "tau_c": 50,
+        "tau_s": 1
+      },
+      "dev_em": 0.5,
+      "n_rules": 56
+    },
+    "confidence": {
+      "chosen": {
+        "family": "confidence",
+        "flipped": true,
+        "op": null,
+        "tau_c": 50,
+        "tau_s": null
+      },
+      "dev_em": 0.45,
+      "n_rules": 14
+    },
+    "sufficiency": {
+      "chosen": {
+        "family": "sufficiency",
+        "flipped": false,
+        "op": null,
+        "tau_c": null,
+        "tau_s": 1
+      },
+      "dev_em": 0.5,
+      "n_rules": 8
+    }
+  },
+  "n": 40,
+  "noise_check": {
+    "null_gap_mean": -0.009150000000000004,
+    "null_gap_q95": 0.025000000000000022,
+    "reps": 500,
+    "share_null_ge_observed": 0.16
+  },
+  "split": "dev"
+}
