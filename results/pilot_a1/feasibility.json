@@ -1,0 +1,195 @@
+{
+  "accuracy_em": {
+    "fresh": 0.45,
+    "reconsider": 0.5,
+    "retain": 0.45,
+    "retrieve": 0.7
+  },
+  "accuracy_f1": {
+    "fresh": 0.538888888888889,
+    "reconsider": 0.5644444444444444,
+    "retain": 0.49444444444444446,
+    "retrieve": 0.773015873015873
+  },
+  "answer_changed_vs_initial": {
+    "fresh": 5,
+    "reconsider": 3,
+    "retrieve": 7
+  },
+  "best_fixed_em": 0.7,
+  "brier_initial": 0.40512500000000007,
+  "calls_with_retries": 0,
+  "confidence_counts": {
+    "50": 3,
+    "80": 1,
+    "90": 1,
+    "95": 1,
+    "100": 14
+  },
+  "cost": {
+    "fresh": {
+      "gen_tokens_max": 23,
+      "gen_tokens_mean": 18.05,
+      "prompt_tokens_mean": 442.6,
+      "wall_s_max": 13.940218687057495,
+      "wall_s_mean": 5.120254409313202
+    },
+    "initial": {
+      "gen_tokens_max": 21,
+      "gen_tokens_mean": 17.55,
+      "prompt_tokens_mean": 442.6,
+      "wall_s_max": 12.997637748718262,
+      "wall_s_mean": 7.431168496608734
+    },
+    "reconsider": {
+      "gen_tokens_max": 24,
+      "gen_tokens_mean": 18.35,
+      "prompt_tokens_mean": 509.85,
+      "wall_s_max": 12.030306100845337,
+      "wall_s_mean": 7.261885201930999
+    },
+    "retrieve": {
+      "gen_tokens_max": 23,
+      "gen_tokens_mean": 18.65,
+      "prompt_tokens_mean": 788.25,
+      "wall_s_max": 25.05622172355652,
+      "wall_s_mean": 13.835410583019257
+    },
+    "sufficiency": {
+      "gen_tokens_max": 105,
+      "gen_tokens_mean": 79.35,
+      "prompt_tokens_mean": 573.6,
+      "wall_s_max": 33.367897033691406,
+      "wall_s_mean": 19.042486226558687
+    }
+  },
+  "em_by_sufficiency": {
+    "0": {
+      "initial_em": 0.0,
+      "n": 1,
+      "reconsider_em": 0.0,
+      "retrieve_em": 0.0
+    },
+    "1": {
+      "initial_em": 0.2,
+      "n": 10,
+      "reconsider_em": 0.3,
+      "retrieve_em": 0.7
+    },
+    "2": {
+      "initial_em": 0.5,
+      "n": 2,
+      "reconsider_em": 0.5,
+      "retrieve_em": 0.5
+    },
+    "4": {
+      "initial_em": 0.8571428571428571,
+      "n": 7,
+      "reconsider_em": 0.8571428571428571,
+      "retrieve_em": 0.8571428571428571
+    }
+  },
+  "gate": {
+    "G1_valid_outputs": [
+      100,
+      100,
+      true
+    ],
+    "G2_length_stops": [
+      0,
+      true
+    ],
+    "G3_sufficiency_variation": [
+      {
+        "0": 1,
+        "1": 10,
+        "2": 2,
+        "4": 7
+      },
+      true
+    ],
+    "G4_retrieval_adds_gold": [
+      10,
+      true
+    ],
+    "G5_rr_discordance": [
+      4,
+      true
+    ],
+    "G6_oracle_headroom_pp": [
+      0.0,
+      false
+    ],
+    "G7_initial_em": [
+      0.45,
+      true
+    ],
+    "G8_projected_hours_remaining": [
+      3.6,
+      true
+    ],
+    "G9_infra_exhausted": [
+      0,
+      true
+    ]
+  },
+  "gate_pass": false,
+  "n_questions": 20,
+  "oracle_em_all_arms": 0.7,
+  "oracle_em_reconsider_or_retrieve": 0.7,
+  "per_question_wall_s_mean_excl_first": 54.00762903062921,
+  "reconsider_vs_retrieve_em_table": {
+    "rc=0,rt=0": 6,
+    "rc=0,rt=1": 4,
+    "rc=1,rt=1": 10
+  },
+  "recovery_harm": {
+    "fresh": {
+      "harmed": 0,
+      "initially_right": 9,
+      "initially_wrong": 11,
+      "recovered": 0
+    },
+    "reconsider": {
+      "harmed": 0,
+      "initially_right": 9,
+      "initially_wrong": 11,
+      "recovered": 1
+    },
+    "retrieve": {
+      "harmed": 0,
+      "initially_right": 9,
+      "initially_wrong": 11,
+      "recovered": 5
+    }
+  },
+  "repeat_check": {
+    "em_changed": 1,
+    "n": 20,
+    "same_answer": 16
+  },
+  "retrieval_audit": {
+    "additional_adds_gold": 10,
+    "additional_only_distractors": 10,
+    "after_full_paragraph_recall": 16,
+    "after_paragraph_recall_mean": 0.9,
+    "after_sentence_recall_mean": 0.9,
+    "initial_full_paragraph_recall": 7,
+    "initial_paragraph_recall_mean": 0.65,
+    "initial_sentence_recall_mean": 0.6466666666666666
+  },
+  "status_counts": {
+    "ok": 100
+  },
+  "sufficiency_counts": {
+    "0": 1,
+    "1": 10,
+    "2": 2,
+    "4": 7
+  },
+  "sufficiency_labels": {
+    "insufficient": 11,
+    "sufficient": 7,
+    "uncertain": 2
+  }
+}
