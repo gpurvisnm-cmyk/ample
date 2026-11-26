@@ -78,6 +78,19 @@ def h2(A):
                  "Groups fixed before held-out scoring. Intervals are paired bootstraps within the group.")
 
 
+def cost(C):
+    names = {"retain": "retain initial answer", "always retrieve": "always retrieve",
+             "confidence-only @50%": "confidence-only, 50% budget", "combined @50%": "combined, 50% budget (primary)",
+             "combined @100%": "combined, 100% allowance"}
+    rows = [[lab, pct(C["policies"][k]["em"]), f"{C['policies'][k]['mean_prompt_tokens']:,.0f}",
+             f"{C['policies'][k]['mean_gen_tokens']:,.0f}", f"{C['policies'][k]['mean_wall_s']:.1f}"]
+            for k, lab in names.items()]
+    return table(["policy", "EM", "prompt tokens", "generated tokens", "seconds"], rows,
+                 "Mean per question of the calls each policy makes: retain = initial answer; retrieve adds the "
+                 "retrieve call; the combined policy adds a sufficiency call on every question. Seconds measured "
+                 "on an Apple M3 (16 GB), an estimate only. Post hoc (scripts/cost_comparison.py).")
+
+
 def agreement(D):
     a = D["ai_annotation_agreement"]
     head = ["second rater \\ scorer"] + [str(i) for i in range(5)]
@@ -93,8 +106,9 @@ def main():
     args = ap.parse_args()
     A = json.loads((ROOT / "results/evaluation/analysis.json").read_text())
     D = json.loads((ROOT / "results/development/analysis.json").read_text())
+    C = json.loads((ROOT / "results/evaluation/cost_comparison.json").read_text())
     body = (SITE / "body.html").read_text()
-    for marker, html in [("arms", arms(A)), ("budget", budget(A)), ("h2", h2(A)), ("agreement", agreement(D))]:
+    for marker, html in [("arms", arms(A)), ("budget", budget(A)), ("h2", h2(A)), ("agreement", agreement(D)), ("cost", cost(C))]:
         body = body.replace(f"<!--TABLE:{marker}-->", html)
     assert "<!--TABLE" not in body, "unfilled placeholder"
     (SITE / "index.html").write_text((SITE / "template.html").read_text().replace("<!--CONTENT-->", body))

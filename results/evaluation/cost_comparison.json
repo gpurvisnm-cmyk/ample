@@ -1,0 +1,49 @@
+{
+  "note": "Post hoc, not prospectively specified. Wall time measured on an Apple M3 (16 GB); estimate only.",
+  "n": 200,
+  "policies": {
+    "retain": {
+      "em": 0.435,
+      "mean_prompt_tokens": 440.435,
+      "mean_gen_tokens": 17.81,
+      "mean_wall_s": 6.214
+    },
+    "always retrieve": {
+      "em": 0.575,
+      "mean_prompt_tokens": 1230.455,
+      "mean_gen_tokens": 36.33,
+      "mean_wall_s": 15.764
+    },
+    "confidence-only @50%": {
+      "em": 0.55,
+      "mean_prompt_tokens": 841.065,
+      "mean_gen_tokens": 27.365,
+      "mean_wall_s": 11.063
+    },
+    "combined @50%": {
+      "em": 0.555,
+      "mean_prompt_tokens": 1414.45,
+      "mean_gen_tokens": 105.29,
+      "mean_wall_s": 24.13
+    },
+    "combined @100%": {
+      "em": 0.575,
+      "mean_prompt_tokens": 1801.89,
+      "mean_gen_tokens": 114.295,
+      "mean_wall_s": 28.831
+    }
+  },
+  "always_retrieve_minus_combined_50": {
+    "n": 200,
+    "mean_a": 0.575,
+    "mean_b": 0.555,
+    "diff": 0.019999999999999907,
+    "ci_low": -0.005,
+    "ci_high": 0.045,
+    "b_only": 5,
+    "a_only_wrong": 1,
+    "mcnemar_p": 0.21875,
+    "bootstrap_reps": 10000,
+    "bootstrap_seed": 20261126
+  }
+}

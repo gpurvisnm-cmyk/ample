@@ -16,11 +16,15 @@ paired outcomes.</p>
 held-out answers were materialized, giving retrieval to half the questions chosen by sufficiency
 then confidence scored 55.5% exact match, against 55.0% when chosen by answer log-probability alone
 (+0.5 pp, 95% CI −1.0 to +2.0; the policies disagreed on 3 questions). The interval excludes the
-pre-registered minimum meaningful effect of 5 pp. Retrieval itself was large and safe (+14.0 pp over
+prospectively specified minimum meaningful effect of 5 pp. Retrieval itself was large and safe (+14.0 pp over
 keeping the answer; 30 answers fixed, 2 broken), and sufficiency located it precisely: every
 retrieval gain came from questions rated 0–2, and retrieval never changed a question rated 4. Low
 sufficiency was so common, and retrieval so rarely harmful, that both policies selected mostly the
-same questions. The sufficiency rubric was not validated against human ratings (section 8).</p>
+same questions. Retrieving for every question did at least as well as the sufficiency-guided policy,
+and cost less: 57.5% exact match against 55.5% (+2.0 pp, 95% CI −0.5 to +4.5), with about 1,230
+prompt and 36 generated tokens per question against about 1,410 and 105, because the sufficiency
+check costs more than the retrievals it saves. The sufficiency rubric was not validated against
+human ratings (section 8).</p>
 </section>
 
 <nav class="toc" aria-label="Contents">
@@ -46,7 +50,7 @@ about whether an answer is wrong, and uses it to abstain. Neither tests whether 
 <em>prescriptive</em>: whether it identifies the questions on which a specific corrective action,
 more evidence, will change the answer for the better, as opposed to reconsidering with the same
 evidence.</p>
-<p>Three hypotheses were registered: (H1) sufficiency predicts initial error beyond confidence;
+<p>Three hypotheses were specified in advance: (H1) sufficiency predicts initial error beyond confidence;
 (H2) the benefit of retrieval over reconsideration is concentrated where sufficiency is low; (H3)
 a policy that uses sufficiency allocates retrieval better than one that uses confidence alone.
 H3 is the primary endpoint.</p>
@@ -137,9 +141,17 @@ was close to "always retrieve": combined and sufficiency-only 57.5%, confidence-
 <p><b>Error prediction (H1).</b> AUROC for an initially wrong answer: log-probability 0.77,
 sufficiency 0.67, verbalized confidence 0.65. Verbalized confidence was badly calibrated: 69.5% of
 initial answers claimed 100, and 52.5% of those were correct (Brier 0.45).</p>
-<p><b>Cost.</b> The sufficiency call is the most expensive per question (about 571 prompt and 78
-generated tokens, 13 s on this machine), against 790 and 19 tokens (9.5 s) for the retrieve call.
-Log-probability confidence is free.</p>
+<p><b>Cost: always retrieving was better and cheaper.</b> The sufficiency call is the most
+expensive call per question (about 571 prompt and 78 generated tokens, 13 s on this machine), against
+790 and 19 tokens (9.5 s) for the retrieve call. The combined policy pays for a sufficiency call on
+every question to save retrieve calls on half of them, so it costs more than retrieving for
+everyone. Retrieving for every question also scored higher than the combined policy at the 50%
+budget: +2.0 pp (95% CI −0.5 to +4.5; 5 questions only always-retrieve got right, 1 only the combined
+policy got right; exact McNemar p = 0.22). The accuracy difference is not statistically
+distinguishable, but always retrieving was at least as accurate at a lower estimated cost, so in
+this setting the sufficiency signal did not pay for itself. This comparison was not prospectively
+specified.</p>
+<!--TABLE:cost-->
 
 <h2 id="mechanism"><span class="num">6</span>Where retrieval helps</h2>
 <figure>
@@ -156,7 +168,7 @@ of 200 questions) and retrieval is nearly harmless, so a 100-question budget fil
 log-probability answers captures much the same gains.</p>
 
 <h2 id="exploratory"><span class="num">7</span>Exploratory observations</h2>
-<p class="note">Not pre-registered; observed after the held-out answers were released.</p>
+<p class="note">Not prospectively specified; observed after the held-out answers were released.</p>
 <ul>
 <li>By score: 0 → 4 gains and 1 harm (n = 33); 1 → 25 gains, no harm (n = 94); 2 → 1 and 1; 3 → none
 (n = 2); 4 → none (n = 48). Score 1 ("partly relevant, major information missing") is where
@@ -169,9 +181,10 @@ captured against 15).</li>
 questions to test.</p>
 
 <h2 id="rater"><span class="num">8</span>Sufficiency ratings</h2>
-<p>The registered plan included a blind human rating of 30 development items to check the scorer.
+<p>The prospectively specified plan included a blind human rating of 30 development items to check the scorer.
 That rating was not done. In its place, a second language model rated the same 30 items, seeing only
-the question and the initial passages. Agreement between two models is not evidence that the
+the question and the initial passages. Two of the 30 have no scorer rating (the scorer's output hit
+its token limit), so the agreement below uses 28 paired ratings. Agreement between two models is not evidence that the
 scorer matches human judgement, and the second model is not independent of the study's design. The
 scorer rarely used scores 2 and 3.</p>
 <!--TABLE:agreement-->

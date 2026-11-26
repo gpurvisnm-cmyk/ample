@@ -10,10 +10,10 @@ date-released: "2026-11-26"
 license: MIT
 repository-code: "https://github.com/gpurvisnm-cmyk/ample"
 abstract: >-
-  A pre-registered study on HotpotQA (distractor) with Qwen 3.5 9B of whether
-  a model-rated evidence-sufficiency score improves which questions receive
-  extra retrieval after an initial answer, beyond answer confidence, with
-  every intervention run on every question and all model calls released.
+  A prospectively specified study on HotpotQA (distractor) with Qwen 3.5 9B
+  of whether a model-rated evidence-sufficiency score improves which questions
+  receive extra retrieval after an initial answer, beyond answer confidence,
+  with every intervention run on every question and all model calls released.
 keywords:
   - retrieval-augmented generation
   - evidence sufficiency
