@@ -295,3 +295,22 @@ reported as such.
 
 **A3 (2026-11-25, PI decisions).** Thinking off. T = 0.7 for all answer calls,
 greedy for sufficiency. Minimum meaningful effect 5 pp.
+
+**A5 (2026-11-26, after dev/eval inference; before any dev outcome was
+scored; eval gold not materialized).**
+* *Annotation:* the planned blind human rating (§12) was not carried out.
+  In its place, a second language model rated the 30 packet items blind to
+  model outputs and gold, from the packet text only
+  (`annotation/sufficiency_annotations_lm.csv`). §12 is therefore re-labelled
+  "second-model agreement": κ between two language models, not validation
+  against a human. The second rater is not independent of the study design.
+  `annotation/sufficiency_annotations.csv` (human) stays empty.
+* *Allocation families (§9a), fixed before scoring dev, 4 rules each:*
+  confidence-only = {verbalized then log-prob (lex); rank average of
+  verbalized and log-prob with w_verbalized ∈ {0.5, 1, 0}}; combined =
+  {sufficiency then confidence-lex (lex); rank average of sufficiency and
+  confidence-lex with w_suff ∈ {0.5, 0.75, 0.25}}. Ranks are taken within the
+  evaluated split. Ties in fitting: dev F1, then the listed order.
+* *H2 groups, fixed now:* sufficiency {0–1}, {2–3}, {4}.
+* *Forced choice (§9):* sufficiency and combined rules defer to the fitted
+  confidence-only rule when sufficiency is missing.
