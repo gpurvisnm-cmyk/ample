@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Does evidence sufficiency tell a model when to retrieve?"
+authors:
+  - family-names: Purvis
+    given-names: Graham
+type: software
+version: "1.0.0"
+date-released: "2026-11-26"
+license: MIT
+repository-code: "https://github.com/gpurvisnm-cmyk/ample"
+abstract: >-
+  A pre-registered study on HotpotQA (distractor) with Qwen 3.5 9B of whether
+  a model-rated evidence-sufficiency score improves which questions receive
+  extra retrieval after an initial answer, beyond answer confidence, with
+  every intervention run on every question and all model calls released.
+keywords:
+  - retrieval-augmented generation
+  - evidence sufficiency
+  - adaptive retrieval
+  - evaluation

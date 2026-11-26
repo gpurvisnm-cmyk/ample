@@ -1,0 +1,214 @@
+<header class="title">
+<h1>Does evidence sufficiency tell a model when to retrieve?</h1>
+<p class="byline">Graham Purvis · November 2026</p>
+<p class="links"><a href="https://github.com/gpurvisnm-cmyk/ample">Code and data</a><a href="ample.pdf">PDF</a><a href="https://github.com/gpurvisnm-cmyk/ample/tree/main/results">Raw results</a><a href="#reproduce">Reproduce</a></p>
+</header>
+
+<section class="abstract">
+<p>When a retrieval-augmented model has already answered, a system can keep the answer, ask the
+model to reconsider it, or fetch more evidence and let it revise. Predicting that an answer is
+wrong is not the same as knowing which of these will fix it. This project asks whether a
+model-rated <em>evidence-sufficiency</em> score (how completely the passages the model saw support an
+answer) helps decide which questions should receive extra retrieval, beyond the model's own
+confidence. Every intervention was run on every question, so each policy is evaluated on the same
+paired outcomes.</p>
+<p>On 200 held-out HotpotQA questions with Qwen 3.5 9B, under a protocol and policies frozen before
+held-out answers were materialized, giving retrieval to half the questions chosen by sufficiency
+then confidence scored 55.5% exact match, against 55.0% when chosen by answer log-probability alone
+(+0.5 pp, 95% CI −1.0 to +2.0; the policies disagreed on 3 questions). The interval excludes the
+pre-registered minimum meaningful effect of 5 pp. Retrieval itself was large and safe (+14.0 pp over
+keeping the answer; 30 answers fixed, 2 broken), and sufficiency located it precisely: every
+retrieval gain came from questions rated 0–2, and retrieval never changed a question rated 4. Low
+sufficiency was so common, and retrieval so rarely harmful, that both policies selected mostly the
+same questions. The sufficiency rubric was not validated against human ratings (section 8).</p>
+</section>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#question">Question</a></li>
+<li><a href="#related">Related work</a></li>
+<li><a href="#method">Method</a></li>
+<li><a href="#pilot">Pilot and amendments</a></li>
+<li><a href="#results">Results</a></li>
+<li><a href="#mechanism">Where retrieval helps</a></li>
+<li><a href="#exploratory">Exploratory observations</a></li>
+<li><a href="#rater">Sufficiency ratings</a></li>
+<li><a href="#limitations">Limitations</a></li>
+<li><a href="#reproduce">Reproducing</a></li>
+<li><a href="#refs">References</a></li>
+</ol>
+</nav>
+
+<h2 id="question"><span class="num">1</span>Question</h2>
+<p>Most adaptive-retrieval work decides <em>before</em> answering, from the question or from a
+relevance score. Work on context sufficiency shows that a sufficiency judgement adds information
+about whether an answer is wrong, and uses it to abstain. Neither tests whether sufficiency is
+<em>prescriptive</em>: whether it identifies the questions on which a specific corrective action,
+more evidence, will change the answer for the better, as opposed to reconsidering with the same
+evidence.</p>
+<p>Three hypotheses were registered: (H1) sufficiency predicts initial error beyond confidence;
+(H2) the benefit of retrieval over reconsideration is concentrated where sufficiency is low; (H3)
+a policy that uses sufficiency allocates retrieval better than one that uses confidence alone.
+H3 is the primary endpoint.</p>
+
+<h2 id="related"><span class="num">2</span>Related work</h2>
+<p>The closest work is Sufficient Context [1], which defines sufficiency without reference to
+the gold answer, shows that it adds to self-rated confidence for predicting error, and uses it for
+selective abstention; it leaves "retrieve more or answer" open. S2G-RAG [2] uses a distilled
+sufficiency judge to decide when to stop iterative retrieval, before answering. Jain and
+Garimella [3] show that naming the missing information first makes sufficiency judgements more
+reliable; the scorer here asks for it first. Adaptive-RAG [4] routes between retrieval strategies
+from the question alone; FLARE [5] triggers retrieval on low token probability during generation;
+CRAG [6] uses per-document relevance to trigger corrective retrieval; Self-RAG [7] learns retrieval
+decisions inside the generator. This study differs in deciding <em>after</em> an initial answer,
+in running every action on every question, and in comparing against a same-evidence
+reconsideration control.</p>
+
+<h2 id="method"><span class="num">3</span>Method</h2>
+<p><b>Data.</b> HotpotQA distractor validation set [8]: each question comes with ten candidate
+paragraphs, two of which are gold. Disjoint random splits: 20 pilot, 40 development, 200 held-out
+(147 bridge, 53 comparison questions), with near-duplicate questions excluded across splits.</p>
+<p><b>Model.</b> Qwen 3.5 9B (NVFP4 weights) served locally by Ollama 0.40.18 on an Apple M3 with
+16 GB of memory. Thinking off; temperature 0.7 for answers, greedy decoding for sufficiency; JSON
+schema-constrained outputs. No fine-tuning, no paid API.</p>
+<p><b>Per question.</b> (1) BM25 selects the top two of the ten candidates. (2) The model answers
+from those two passages and states a confidence from 0 to 100; the log-probability of the answer
+span is recorded. (3) In a separate call it rates the same two passages for sufficiency on a 0–4
+rubric, naming the missing information first. (4) Three interventions, each built only from the
+initial state, in a rotated order with a shared seed:</p>
+<ul>
+<li><b>fresh</b>: the initial prompt again (a control for sampling noise);</li>
+<li><b>reconsider</b>: the same passages plus the initial answer, with an invitation to revise;</li>
+<li><b>retrieve</b>: the same prompt as reconsider with two further passages.</li>
+</ul>
+<p>The additional passages are the remaining candidates whose titles are mentioned in the initial
+passages, in BM25 order, then the rest (amendment A1). Gold answers and supporting facts were never
+available to answer generation, retrieval, sufficiency rating, or policy decisions.</p>
+<p><b>Policies.</b> A budget allocation policy ranks all questions; the top half receive the
+retrieve answer, the rest keep their initial answer. Both families had four candidate rules,
+fixed before any development outcome was scored. Confidence-only: verbalized confidence with
+log-probability tie-break, or rank averages of the two (weights 0, 0.5, 1). Combined: sufficiency
+with the confidence order as tie-break, or rank averages of sufficiency and confidence (weights 0.25,
+0.5, 0.75). Each family's rule was chosen by development EM at the 50% budget.</p>
+<p><b>Statistics.</b> Exact match with the official HotpotQA normalization. Paired differences per
+question, a paired bootstrap over questions (B = 10,000, fixed seed), and an exact McNemar test.
+Minimum meaningful effect: 5 pp. A simulation before the run put power for 5 pp at about 0.55 when
+10% of questions are discordant, so a null result was to be reported as inconclusive unless the
+interval excluded 5 pp.</p>
+<p><b>Order of operations.</b> Inference settings were frozen (with file hashes) before any
+development or held-out call. Development and held-out inference ran in one pass. Policies were
+fitted on development data and the protocol, policies and analysis code were frozen in a commit;
+only then did a script, which refuses to run on a modified tree, write the held-out gold answers.</p>
+
+<h2 id="pilot"><span class="num">4</span>Pilot and amendments</h2>
+<p>The pilot (20 questions) failed its pre-committed feasibility gate twice. First, BM25 ranks 3–4
+added a gold paragraph for only 3 of 20 questions: HotpotQA's distractors were themselves retrieved
+by question similarity, so the second-hop paragraph, which the question never names, ranked last.
+Following entity mentions (A1) raised this to 10 of 20. Second, after A1 "always retrieve" equalled
+the hindsight oracle on every pilot question, leaving no headroom for the original primary endpoint
+(a forced choice between retrieve and reconsider for every question). The primary endpoint was
+changed to budget-constrained allocation (A4), which the pilot showed had headroom. Both changes
+were made after seeing pilot data and before any development or held-out inference; the pilot is
+excluded from all confirmatory analyses. All amendments are in <code>PROTOCOL.md</code>.</p>
+
+<h2 id="results"><span class="num">5</span>Results</h2>
+<p>All 1,000 held-out model calls returned valid outputs; no intervention fell back to the
+initial answer.</p>
+<!--TABLE:arms-->
+<p>Reconsidering with the same evidence did nothing on average (43.0% vs 43.5%), and a fresh sample
+changed as many answers for the worse as for the better. Retrieval fixed 30 of 113 wrong answers and
+broke 2 of 87 right ones (+14.0 pp, 95% CI +9.0 to +19.5).</p>
+<figure>
+<img src="figures/budget_curve.png" alt="Exact match against the share of questions given retrieval, for the combined policy, confidence-only policy, hindsight oracle and random allocation.">
+<figcaption><b>Figure 1.</b> Held-out exact match by retrieval budget. At 0% every question keeps its
+initial answer; at 100% every question receives the retrieve answer.</figcaption>
+</figure>
+<!--TABLE:budget-->
+<p><b>Primary endpoint.</b> At the 50% budget the combined policy (sufficiency, then confidence)
+scored 55.5% and the confidence-only policy (answer log-probability) 55.0%: +0.5 pp, 95% CI −1.0 to
++2.0, exact McNemar p = 1.0. The policies chose 82 of the same 100 questions and differed in outcome
+on 3. The interval excludes the 5 pp minimum, so for these fitted policies the data rule out a
+practically meaningful gain. On development data the gap had been +2.5 pp, which 16% of refits
+with shuffled sufficiency scores matched. At the 25% budget the combined policy did worse
+(−3.0 pp, CI −6.0 to 0.0), for a reason discussed in section 7.</p>
+<p><b>Forced choice (secondary).</b> With retrieval allowed for every question, every fitted rule
+was close to "always retrieve": combined and sufficiency-only 57.5%, confidence-only 56.0%
+(+1.5 pp, CI −0.5 to +4.0, p = 0.38).</p>
+<p><b>Error prediction (H1).</b> AUROC for an initially wrong answer: log-probability 0.77,
+sufficiency 0.67, verbalized confidence 0.65. Verbalized confidence was badly calibrated: 69.5% of
+initial answers claimed 100, and 52.5% of those were correct (Brier 0.45).</p>
+<p><b>Cost.</b> The sufficiency call is the most expensive per question (about 571 prompt and 78
+generated tokens, 13 s on this machine), against 790 and 19 tokens (9.5 s) for the retrieve call.
+Log-probability confidence is free.</p>
+
+<h2 id="mechanism"><span class="num">6</span>Where retrieval helps</h2>
+<figure>
+<img src="figures/sufficiency_groups.png" alt="Exact match for retain, reconsider and retrieve in three sufficiency groups.">
+<figcaption><b>Figure 2.</b> Held-out exact match by the model's sufficiency rating of the initial
+passages.</figcaption>
+</figure>
+<!--TABLE:h2-->
+<p>H2 holds clearly. All 30 retrieval gains came from questions rated 0–2; among the 48 questions
+rated 4, retrieval never changed correctness. In the 0–1 group retrieval beat reconsideration by
+22.8 pp. Sufficiency is prescriptive in the sense the study set out to test: it marks where new
+evidence changes answers. It did not improve allocation because the region it marks is large (127
+of 200 questions) and retrieval is nearly harmless, so a 100-question budget filled from low
+log-probability answers captures much the same gains.</p>
+
+<h2 id="exploratory"><span class="num">7</span>Exploratory observations</h2>
+<p class="note">Not pre-registered; observed after the held-out answers were released.</p>
+<ul>
+<li>By score: 0 → 4 gains and 1 harm (n = 33); 1 → 25 gains, no harm (n = 94); 2 → 1 and 1; 3 → none
+(n = 2); 4 → none (n = 48). Score 1 ("partly relevant, major information missing") is where
+retrieval paid off; score 0 more often meant the extra passages did not help either. The
+lexicographic rule spends its first slots on score 0, which is why it lost at the 25% budget (8 gains
+captured against 15).</li>
+<li>14 of the 30 retrieval gains came from answers with verbalized confidence 100.</li>
+</ul>
+<p>A rule that prefers score 1 over score 0 is suggested by these data and would need new held-out
+questions to test.</p>
+
+<h2 id="rater"><span class="num">8</span>Sufficiency ratings</h2>
+<p>The registered plan included a blind human rating of 30 development items to check the scorer.
+That rating was not done. In its place, a second language model rated the same 30 items, seeing only
+the question and the initial passages. Agreement between two models is not evidence that the
+scorer matches human judgement, and the second model is not independent of the study's design. The
+scorer rarely used scores 2 and 3.</p>
+<!--TABLE:agreement-->
+
+<h2 id="limitations"><span class="num">9</span>Limitations</h2>
+<ul>
+<li>The sufficiency rubric was not validated against human ratings.</li>
+<li>Amendments A1 and A4 were chosen after seeing pilot data (disclosed, and fixed before
+development and held-out inference).</li>
+<li>Only 3 discordant questions at the primary budget: the result excludes large effects for
+these fitted policies, not for every possible combined rule.</li>
+<li>Identical requests to this runtime are not bitwise reproducible (4 of 20 pilot answers changed
+on a resend). Intervals are conditional on one sample of model outputs, the development-fitted
+policies, and this model, quantization and runtime.</li>
+<li>One 9B model, one dataset in the distractor setting (both gold paragraphs are always among the
+ten candidates), two plus two passages, exact-match scoring.</li>
+</ul>
+
+<h2 id="reproduce"><span class="num">10</span>Reproducing</h2>
+<pre>python -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements-lock.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python scripts/prepare_data.py            # download checksum-verified data, splits
+.venv/bin/python scripts/release_eval_gold.py       # held-out gold (refuses on a modified tree)
+.venv/bin/python scripts/analyze.py evaluation eval # recompute every number from the shipped calls
+.venv/bin/python scripts/build_site.py --pdf</pre>
+<p>Rerunning inference takes about 2.5 hours on the machine above
+(<code>scripts/run_inference.py configs/evaluation.yaml</code>); reruns should match in
+distribution, not answer by answer.</p>
+
+<h2 id="refs"><span class="num">11</span>References</h2>
+<ol class="refs">
+<li>Joren et al. Sufficient Context: A New Lens on Retrieval Augmented Generation Systems. ICLR 2025. arXiv:2411.06037.</li>
+<li>Li et al. S2G-RAG. ACL 2026. aclanthology.org/2026.acl-long.1185.</li>
+<li>Jain and Garimella. Knowing What's Missing. arXiv:2512.06476.</li>
+<li>Jeong et al. Adaptive-RAG. NAACL 2024. arXiv:2403.14403.</li>
+<li>Jiang et al. Active Retrieval Augmented Generation (FLARE). EMNLP 2023. arXiv:2305.06983.</li>
+<li>Yan et al. Corrective Retrieval Augmented Generation. 2024. arXiv:2401.15884.</li>
+<li>Asai et al. Self-RAG. ICLR 2024. arXiv:2310.11511.</li>
+<li>Yang et al. HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering. EMNLP 2018.</li>
+</ol>
