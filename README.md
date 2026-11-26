@@ -75,8 +75,7 @@ tests/            leakage, retrieval, parsing, runner, statistics and policy tes
 ## Data
 
 HotpotQA is CC BY-SA 4.0; passages quoted in `annotation/` and `results/`
-come from it. No proprietary or employer code, data or infrastructure was
-used.
+come from it.
 
 ## Citation
 
