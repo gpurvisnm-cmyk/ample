@@ -43,8 +43,10 @@ or exceeded in accuracy by a cheaper confidence-only point. Post hoc.</figcaptio
 
 <h2 id="question"><span class="num">1</span>Predicting failure is not the same as choosing a correction</h2>
 <p>Sufficiency judgements predict whether an answer is wrong and have been used for abstention [1].
-Whether they are <em>prescriptive</em>, identifying the questions on which additional evidence
-improves the answer relative to reconsidering the same evidence, has not been tested. Three hypotheses were specified in advance: (H1) sufficiency predicts initial error beyond
+In the work reviewed here [1–7], sufficiency and related signals are used to judge context, to
+abstain, or to trigger retrieval before or during answering; none compares, after an initial answer and on the same questions, the
+effect of additional evidence with reconsideration of the same evidence. This study makes that
+comparison to test whether sufficiency is <em>prescriptive</em>. Three hypotheses were specified in advance: (H1) sufficiency predicts initial error beyond
 confidence; (H2) the benefit of retrieval over reconsideration is concentrated at low sufficiency;
 (H3, primary) a policy using sufficiency allocates retrieval better than one using confidence
 alone.</p>
@@ -109,15 +111,15 @@ by 16% of refits with shuffled sufficiency scores. At the 25% budget the combine
 approached universal retrieval: combined and sufficiency-only 57.5%, confidence-only 56.0% (+1.5 pp,
 CI −0.5 to +4.0, p = 0.38).</p>
 
-<h2 id="posthoc"><span class="num">6</span>Post hoc: universal retrieval was at least as accurate at lower cost</h2>
+<h2 id="posthoc"><span class="num">6</span>Post hoc: universal retrieval had higher observed accuracy at lower cost</h2>
 <p class="note">Not specified in advance; carried out after the held-out answers were released.</p>
 <p>The sufficiency assessment is the costliest call (about 571 prompt and 78 generated tokens; the
 retrieve call uses 790 and 19). The combined policy assesses every question to avoid retrieval for
 half of them, so it costs more than retrieving for all (Figure 1). Universal retrieval scored 2.0 pp
 higher than the combined policy at the 50% budget (95% CI −0.5 to +4.5; 5 questions correct only
 under universal retrieval, 1 only under the combined policy; exact McNemar p = 0.22). The interval
-includes zero: universal retrieval is not shown to be more accurate, but it was at least as accurate
-in this sample at lower estimated cost.</p>
+includes zero, so universal retrieval is not shown to be more accurate; it had higher observed
+accuracy in this sample at lower estimated cost.</p>
 <!--TABLE:cost-->
 <p><b>Benefit by score.</b> Score 0: 4 corrections, 1 harm (n = 33); score 1: 25 corrections, no harm
 (n = 94); score 2: 1 and 1 (n = 23); score 3: none (n = 2); score 4: none (n = 48). Score 1 ("some

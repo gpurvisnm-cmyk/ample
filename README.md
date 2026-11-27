@@ -51,7 +51,7 @@ Post hoc:
 The sufficiency rubric was not validated against human ratings; a second
 language model rated 30 development items, of which 28 have a paired scorer
 rating (quadratic-weighted κ = 0.69). Other limitations, including the
-bounded ten-candidate retrieval setting, are in section 9 of the report.
+bounded ten-candidate retrieval setting, are in section 10 of the report.
 
 Raw records: `results/evaluation/` (every model call with its prompt,
 output and timing), `results/development/`, `results/pilot*/`.
