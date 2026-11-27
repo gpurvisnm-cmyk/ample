@@ -61,6 +61,9 @@ def main() -> None:
         policy("combined @50%", comb.select(qids, sig, 0.5), True),
         policy("combined @100%", set(qids), True),
     ]
+    for b in (0.25, 0.75):
+        rows.append(policy(f"confidence-only @{int(b * 100)}%", conf.select(qids, sig, b), False))
+        rows.append(policy(f"combined @{int(b * 100)}%", comb.select(qids, sig, b), True))
     em = {name: e for name, e, _ in rows}
     out = {
         "note": "Post hoc, not prospectively specified. Wall time measured on an Apple M3 (16 GB); estimate only.",

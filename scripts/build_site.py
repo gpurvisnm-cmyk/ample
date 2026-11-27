@@ -88,7 +88,7 @@ def cost(C):
     return table(["policy", "EM", "prompt tokens", "generated tokens", "seconds"], rows,
                  "Mean per question of the calls each policy makes: retain = initial answer; retrieve adds the "
                  "retrieve call; the combined policy adds a sufficiency call on every question. Seconds are "
-                 "wall-clock estimates on the study hardware (section 10). Post hoc (scripts/cost_comparison.py).")
+                 "wall-clock estimates on the study hardware (section 11). Post hoc (scripts/cost_comparison.py).")
 
 
 def agreement(D):

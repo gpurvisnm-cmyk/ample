@@ -31,6 +31,30 @@
       "mean_prompt_tokens": 1801.89,
       "mean_gen_tokens": 114.295,
       "mean_wall_s": 28.831
+    },
+    "confidence-only @25%": {
+      "em": 0.5,
+      "mean_prompt_tokens": 645.275,
+      "mean_gen_tokens": 22.695,
+      "mean_wall_s": 8.723
+    },
+    "combined @25%": {
+      "em": 0.47,
+      "mean_prompt_tokens": 1216.785,
+      "mean_gen_tokens": 100.55,
+      "mean_wall_s": 21.804
+    },
+    "confidence-only @75%": {
+      "em": 0.565,
+      "mean_prompt_tokens": 1039.03,
+      "mean_gen_tokens": 31.88,
+      "mean_wall_s": 13.436
+    },
+    "combined @75%": {
+      "em": 0.575,
+      "mean_prompt_tokens": 1611.93,
+      "mean_gen_tokens": 109.805,
+      "mean_wall_s": 26.467
     }
   },
   "always_retrieve_minus_combined_50": {

@@ -53,3 +53,28 @@ ax.set_title("Held-out EM by model-rated evidence sufficiency", color=INK, loc="
 ax.legend(frameon=False, fontsize=8, loc="upper left")
 fig.tight_layout(); fig.savefig(out / "sufficiency_groups.png", dpi=200); plt.close(fig)
 print("ok")
+
+# 3. Accuracy vs estimated inference cost (post hoc; results/evaluation/cost_comparison.json)
+CC = json.loads((ROOT / "results/evaluation/cost_comparison.json").read_text())["policies"]
+tok = lambda k: CC[k]["mean_prompt_tokens"] + CC[k]["mean_gen_tokens"]
+fig, ax = plt.subplots(figsize=(6.4, 4))
+ax.grid(color=GRID, lw=0.8); ax.set_axisbelow(True)
+lines = {
+    "Confidence only (log-prob)": ("confidence", ["retain", "confidence-only @25%", "confidence-only @50%", "confidence-only @75%", "always retrieve"], ["0%", "25%", "50%", "75%", "100%"]),
+    "Combined (sufficiency → confidence)": ("combined", ["combined @25%", "combined @50%", "combined @75%", "combined @100%"], ["25%", "50%", "75%", "100%"]),
+}
+for label, (k, keys, budgets) in lines.items():
+    xs, ys = [tok(q) for q in keys], [CC[q]["em"] * 100 for q in keys]
+    ax.plot(xs, ys, color=C[k], lw=2, marker="o", ms=6, label=label, markeredgecolor="white", markeredgewidth=1)
+    for x, y, bl in zip(xs, ys, budgets):
+        ax.annotate(bl, (x, y), textcoords="offset points", xytext=(12, -10) if k == "confidence" else (0, 8),
+                    ha="center", fontsize=7.5, color=MUTED)
+for key, text, dx, dy in (("retain", "retain all", 8, 6), ("always retrieve", "retrieve all", -6, 12), ("combined @50%", "primary budget", 10, -16)):
+    ax.annotate(text, (tok(key), CC[key]["em"] * 100), textcoords="offset points", xytext=(dx, dy),
+                fontsize=8, color=INK, ha="left" if dx > 0 else "right")
+ax.set_xlabel("Estimated tokens per question (prompt + generated)")
+ax.set_ylabel("Exact match (%)")
+ax.set_title("Held-out accuracy against estimated inference cost (n = 200)", color=INK, loc="left")
+ax.set_xlim(300, 2100); ax.set_ylim(42, 60)
+ax.legend(frameon=False, fontsize=8, loc="lower right")
+fig.tight_layout(); fig.savefig(out / "accuracy_cost.png", dpi=200); plt.close(fig)

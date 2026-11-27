@@ -10,6 +10,8 @@ questions, every intervention (keep the answer, resample, reconsider with the
 same evidence, retrieve more evidence) was run on every question, so all
 policies are compared on the same paired outcomes.
 
+![Held-out exact match against estimated tokens per question for the confidence-only and combined allocation policies](figures/accuracy_cost.png)
+
 The report: https://gpurvisnm-cmyk.github.io/ample/ (source in `site/`,
 built with `python scripts/build_site.py`; PDF in `site/ample.pdf`). The
 protocol, with every amendment and its timing, is `PROTOCOL.md`.
